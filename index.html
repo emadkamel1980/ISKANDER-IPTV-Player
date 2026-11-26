@@ -338,6 +338,14 @@ pre.preview{direction:ltr;text-align:left;background:var(--code-bg);color:var(--
 .epd{margin-top:4px;font-size:13.5px}
 .epd summary{cursor:pointer;color:var(--accent-text);font-weight:600;font-size:13px}
 .epd p{margin:4px 0}
+.eptools{margin:16px 0 8px;gap:8px 10px}
+.eptools .seasons{display:flex;flex-wrap:wrap;gap:6px}
+.eptools > .hint{margin:0}
+.epsort{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.eseason{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:18px 0 6px}
+.eseason b{font-size:15px}
+.eseason .hint{margin:0}
+@media (max-width:560px){.epsort{margin-inline-start:0}}
 @media (max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}.facts dt{margin-top:6px}.dback{height:130px}}
 
 /* ===== TV guide ===== */
@@ -994,8 +1002,8 @@ http://example.com:8080/get.php?username=myuser&amp;password=mypass&amp;type=m3u
    App info
    ===================================================================== */
 const APP = {
-  name: 'ISKANDER', tagline: 'IPTV Player on Web', version: '2.9.0',
-  released: '2026-11-17T19:28:00+02:00', tz: 'Africa/Cairo',
+  name: 'ISKANDER', tagline: 'IPTV Player on Web', version: '2.9.1',
+  released: '2026-11-26T11:47:00+02:00', tz: 'Africa/Cairo',
   devEn: 'Eng. Emad Kamel Abdou Iskander', devAr: 'م. عماد كامل عبده إسكندر'
 };
 
@@ -1067,6 +1075,7 @@ en: {
   'items.search':'Search by name…','items.showing':'Showing {a} of {b}','items.none':'No items.','items.more':'Show more ({n} left)',
   'ep.fetch':'Load episodes for {n} series','ep.allLoaded':'All episodes loaded ✓','ep.info':'Episodes loaded for {a} of {b} series ({scope})',
   'ep.scopeCat':'in the shown category','ep.scopeSel':'in the selected categories','ep.count':'{n} episodes',
+  'ep.sort':'Sort','ep.old':'Oldest first','ep.new':'Newest first','ep.allSeasons':'All seasons',
   'ep.hint':'To include series in the export, load their episodes first. Click a series to view its seasons and episodes.',
   'ep.confirm':'This will load episodes for {n} series and may take several minutes.\nTip: pick a single category to reduce the number. Continue?',
   'prog.check':'Checking account: {name}','prog.fetch':'Loading {what} — {name}','prog.eps':'Loading series episodes','prog.stopping':'Stopping…',
@@ -1255,6 +1264,7 @@ ar: {
   'items.search':'بحث بالاسم…','items.showing':'عرض {a} من {b}','items.none':'لا توجد عناصر.','items.more':'عرض المزيد ({n} متبقي)',
   'ep.fetch':'جلب حلقات {n} مسلسل','ep.allLoaded':'كل الحلقات محمّلة ✓','ep.info':'الحلقات محمّلة لـ {a} من {b} مسلسل ({scope})',
   'ep.scopeCat':'في التصنيف المعروض','ep.scopeSel':'في التصنيفات المحددة','ep.count':'{n} حلقة',
+  'ep.sort':'الترتيب','ep.old':'الأقدم أولاً','ep.new':'الأحدث أولاً','ep.allSeasons':'كل المواسم',
   'ep.hint':'لإضافة المسلسلات لملف التصدير يجب جلب حلقاتها أولاً. اضغط على أي مسلسل لعرض مواسمه وحلقاته.',
   'ep.confirm':'سيتم جلب حلقات {n} مسلسل، وقد يستغرق ذلك عدة دقائق.\nيمكنك اختيار تصنيف واحد لتقليل العدد. متابعة؟',
   'prog.check':'فحص الحساب: {name}','prog.fetch':'جاري جلب {what} — {name}','prog.eps':'جاري جلب حلقات المسلسلات','prog.stopping':'جاري الإيقاف…',
@@ -1389,7 +1399,7 @@ const DEFAULTS = {
   incLive: true, incMovie: true, incSeries: true,
   mode: 'links', fileName: 'playlist', plus: true, thumbs: true, epg: true, info: true, prefix: true,
   expLive: true, expMovie: true, expSeries: true, seriesGroup: 'name', proxy: 'auto', compat: 'auto',
-  watch: 'on', watchEvery: '60', watchLive: true, watchMovie: true, watchSeries: true, notify: 'on', sound: 'on', updSort: 'new', updFilter: 'all'
+  watch: 'on', watchEvery: '60', watchLive: true, watchMovie: true, watchSeries: true, notify: 'on', sound: 'on', updSort: 'new', updFilter: 'all', epSort: 'old'
 };
 let S = { ...DEFAULTS };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
@@ -1581,6 +1591,7 @@ function onSetting(k){
   if (k === 'sound'){ if (S.sound === 'on') audioCtx(); return; }
   if (k === 'updSort'){ renderUpdates(); return; }
   if (k === 'updFilter'){ W.shown = 60; renderUpdates(); return; }
+  if (k === 'epSort'){ if (state.modal && state.modal.it.kind === 'series' && state.modal.it.episodes) renderEpisodes(state.modal.season); return; }
   if (k === 'proxy'){
     if (proxyAllowed()) detectProxy().then(() => { renderProxyStatus(); renderLib(); });
     renderProxyStatus(); renderLib(); return;
@@ -2357,17 +2368,34 @@ function renderEpisodes(season){
   const box = $('#mEps'); if (!box || !state.modal) return;
   const { src, it } = state.modal; const eps = it.episodes || [];
   if (!eps.length){ box.innerHTML = `<p class="hint">${esc(t('d.noEps'))}</p>`; return; }
-  const seasons = [...new Set(eps.map(e => e.season))];
-  const cur = seasons.includes(season) ? season : seasons[0];
+  // the chosen order applies to every series and every season: oldest first (episode order) or newest first
+  const desc = S.epSort === 'new', dir = desc ? -1 : 1;
+  const seasons = [...new Set(eps.map(e => e.season))].sort((a, b) => (a - b) * dir);
+  const all = season === 'all' && seasons.length > 1;
+  const cur = all ? 'all' : seasons.includes(season) ? season : seasons[0];
   state.modal.season = cur;
-  const meta = (it.seasons || {})[cur] || {};
-  const count = eps.filter(e => e.season === cur).length;
+  const meta = all ? {} : (it.seasons || {})[cur] || {};
+  // idx stays the episode's place in the series list: playing, downloading and "next episode" keep the series' own order
+  const shown = eps.map((e, idx) => ({ e, idx })).filter(x => all || x.e.season === cur)
+    .sort((a, b) => (a.e.season - b.e.season || a.e.num - b.e.num || (a.e.added || 0) - (b.e.added || 0) || a.idx - b.idx) * dir);
+  const count = shown.length, perSeason = {};
+  for (const x of shown) perSeason[x.e.season] = (perSeason[x.e.season] || 0) + 1;
+  let lastSeason = null;
   const head = meta.overview || meta.air || meta.cover || meta.name ? `<div class="seasonhead">${meta.cover ? `<img src="${esc(mediaUrl(meta.cover))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div>` +
     (meta.name ? `<b>${esc(meta.name)}</b>` : '') + (meta.air ? `<p class="hint" style="margin:2px 0">${esc(t('d.seasonAir', { d: meta.air }))}</p>` : '') +
     (meta.overview ? `<p class="plot" style="margin:4px 0 0">${esc(meta.overview)}</p>` : '') + '</div></div>' : '';
-  box.innerHTML = `<div class="row" style="margin:16px 0 8px">${seasons.map(s => `<button type="button" class="btn sm${s === cur ? ' primary' : ''}" data-season="${s}">${esc(t('d.season', { n: s }))}</button>`).join('')}<span class="hint" style="margin:0">${esc(t('ep.count', { n: nf(count) }))}</span></div>` + head +
-    eps.map((e, idx) => {
-      if (e.season !== cur) return '';
+  const sortSel = `<label class="epsort"><span>${esc(t('ep.sort'))}</span><select data-set="epSort" aria-label="${esc(t('ep.sort'))}">` +
+    ['old', 'new'].map(v => `<option value="${v}"${(desc ? 'new' : 'old') === v ? ' selected' : ''}>${esc(t('ep.' + v))}</option>`).join('') + '</select></label>';
+  box.innerHTML = `<div class="row eptools"><div class="seasons">${seasons.map(s => `<button type="button" class="btn sm${s === cur ? ' primary' : ''}" data-season="${s}">${esc(t('d.season', { n: s }))}</button>`).join('')}` +
+    (seasons.length > 1 ? `<button type="button" class="btn sm${all ? ' primary' : ''}" data-season="all">${esc(t('ep.allSeasons'))}</button>` : '') + `</div>` +
+    `<span class="hint">${esc(t('ep.count', { n: nf(count) }))}</span>${sortSel}</div>` + head +
+    shown.map(({ e, idx }) => {
+      // "All seasons": a heading where each season starts
+      let sh = '';
+      if (all && e.season !== lastSeason){
+        lastSeason = e.season; const sm = (it.seasons || {})[e.season] || {};
+        sh = `<div class="eseason"><b>${esc(t('d.season', { n: e.season }))}</b>${sm.name && !/^\s*(season|الموسم)\s*\d+\s*$/i.test(sm.name) ? `<span class="hint">${esc(sm.name)}</span>` : ''}<span class="hint">${esc(t('ep.count', { n: nf(perSeason[e.season]) }))}</span></div>`;
+      }
       const u = episodeUrl(src, e);
       const vt = techVideo(e.video), at = techAudio(e.audio), r = ratingText(e.rating);
       const dur = e.duration || fmtDur(e.durSecs);
@@ -2375,7 +2403,7 @@ function renderEpisodes(season){
         (r ? `<p class="hint">${esc(t('d.f.rating'))}: ${esc(r)}</p>` : '') +
         (vt ? `<p class="hint">${esc(t('d.f.video'))}: ${esc(vt.text)}${supportBadge(vt.key)}</p>` : '') +
         (at ? `<p class="hint">${esc(t('d.f.audio'))}: ${esc(at.text)}${supportBadge(at.key)}</p>` : '');
-      return `<div class="ep"><div class="ethumb">${thumbHtml(e.img || it.logo, it.name)}</div>
+      return sh + `<div class="ep"><div class="ethumb">${thumbHtml(e.img || it.logo, it.name)}</div>
         <div class="einfo"><b>${esc(t('d.episode', { n: e.num }))}${e.title ? ' — ' + esc(e.title) : ''}</b>${dur ? `<span class="hint">${esc(dur)}</span>` : ''}${e.added ? `<span class="hint">${esc(t('d.addedAt', { d: fmtDate(e.added, 'short') }))}</span>` : ''}${more ? `<details class="epd"><summary>${esc(t('d.more'))}</summary>${more}</details>` : ''}</div>
         <div class="epact"><button class="btn sm play" type="button" data-play-ep="${idx}">${PLAY_SVG} ${esc(t('d.play'))}</button><button class="btn sm" type="button" data-dl-ep="${idx}">${DL_SVG} ${esc(t('d.download'))}</button><button class="btn sm" type="button" data-copy="${esc(u)}">${esc(t('d.copyLink'))}</button></div></div>`;
     }).join('');
@@ -4358,7 +4386,7 @@ $('#mClose').addEventListener('click', closeModal);
 $('#modal').addEventListener('click', e => {
   if (e.target === e.currentTarget){ closeModal(); return; }
   const c = e.target.closest('[data-copy]'); if (c){ copyText(c.dataset.copy, t('t.copied')); return; }
-  const s = e.target.closest('[data-season]'); if (s){ renderEpisodes(Number(s.dataset.season)); return; }
+  const s = e.target.closest('[data-season]'); if (s){ const v = s.dataset.season; renderEpisodes(v === 'all' ? 'all' : Number(v)); return; }
   if (!state.modal) return;
   const solo = state.modal.ref[0] === 'u';   // opened from the Updates log, not from the Library
   if (e.target.closest('[data-play]')){
