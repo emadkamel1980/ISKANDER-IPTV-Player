@@ -1,0 +1,4 @@
+# Files for PHP hosting (Hostinger) only. Vercel treats every file in api/ as a function, and
+# api/proxy.php clashes with api/proxy.js ("conflicting_file_path"), so Vercel leaves these out.
+api/proxy.php
+webapp.htaccess
