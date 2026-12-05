@@ -1002,8 +1002,8 @@ http://example.com:8080/get.php?username=myuser&amp;password=mypass&amp;type=m3u
    App info
    ===================================================================== */
 const APP = {
-  name: 'ISKANDER', tagline: 'IPTV Player on Web', version: '2.9.1',
-  released: '2026-11-26T11:47:00+02:00', tz: 'Africa/Cairo',
+  name: 'ISKANDER', tagline: 'IPTV Player on Web', version: '2.9.6',
+  released: '2026-12-05T14:50:00+02:00', tz: 'Africa/Cairo',
   devEn: 'Eng. Emad Kamel Abdou Iskander', devAr: 'م. عماد كامل عبده إسكندر'
 };
 
@@ -1012,6 +1012,18 @@ const APP = {
    ===================================================================== */
 const I18N = {
 en: {
+  'err.deniedProxyStale':'The IPTV server refused the connection that came through this site’s server (many providers accept an account only from the subscriber’s own network). A direct connection didn’t work either, because this open page is an old copy from when the hosting still sent “upgrade-insecure-requests”.\nFix: press Ctrl+F5 (or Ctrl+Shift+R) to reload the page fully, then check again.',
+  'route.stale':'This open page is an old copy the browser kept from when the hosting still sent “upgrade-insecure-requests”, so the browser still turns http:// links into https:// and can’t connect to this server directly. The site no longer sends it.\nFix: press Ctrl+F5 (or Ctrl+Shift+R) to reload the page fully.',
+  'dx.st.stale':'Direct connection: blocked by an old copy of this page (press Ctrl+F5)',
+  'dl.auto':'This server doesn’t let the page save files itself, so the download was handed to the browser. If the video opens in a tab instead, press Ctrl+S to save it.',
+  'dl.checking':'Checking why the download failed…',
+  'dl.unreach':'The server didn’t answer the request for this file. It may be busy or down, or the file may no longer exist. Try again later, or use the button below.',
+  'err.deniedProxyUp':'The IPTV server refused the connection that came through this site’s server (many providers accept an account only from the subscriber’s own network). A direct connection isn’t possible either, because this site’s hosting sends “upgrade-insecure-requests”.\nFix: put the .htaccess file that comes with the app in the app’s folder (or turn off “Force HTTPS” in the hosting panel), then allow “Insecure content” for this site and reload.',
+  'route.upgrade':'This site’s hosting sends “Content-Security-Policy: upgrade-insecure-requests” (Hostinger’s “Force HTTPS” adds it). The browser then turns every http:// link into https://, so it can’t connect to this server directly even when “Insecure content” is allowed, and requests go through the site’s proxy instead.\nFix: put the .htaccess file that comes with the app in the app’s folder, or turn off “Force HTTPS” in the hosting panel. Then allow “Insecure content” for this site and reload.',
+  'dx.st.upgrade':'Direct connection: blocked by the site itself (upgrade-insecure-requests)',
+  'err.deniedProxy':'The IPTV server refused the connection that came through this site’s server. Many providers accept an account only from the subscriber’s own network, or block connections from hosting servers.\nFix: allow “Insecure content” for this site in the browser (see Settings → Playback) so the browser connects directly from your network, or open the app from the HTML file on your computer.',
+  'px.curl':'PHP on this hosting has no cURL. Turn on the “curl” extension in the hosting’s PHP settings.',
+  'px.port':'it could not connect to the IPTV server’s port. Either the server is down, or the hosting blocks outgoing connections to ports other than 80 and 443 (common on shared hosting).',
   'nav.library':'Library','nav.export':'Export','nav.settings':'Settings','nav.guide':'TV guide',
   'g.title':'TV guide','g.desc':'What’s on now and next on your channels, and each channel’s full schedule — when your server provides a programme guide (EPG).',
   'g.empty.title':'No channels yet','g.empty.desc':'Load your live channels in the Library first; the guide is built from them.','g.empty.btn':'Open the Library',
@@ -1091,7 +1103,7 @@ en: {
   'sort.label':'Sort order','sort.default':'Server order','sort.new':'Newest added','sort.old':'Oldest added','sort.name':'Name (A–Z)',
   'dl.title':'Downloads','dl.clear':'Clear finished','dl.min':'Show / hide the list','dl.cancel':'Cancel download','dl.done':'Done','dl.cancelled':'Cancelled','dl.failed':'Failed',
   'dl.finished':'Download complete: {f}','dl.http':'The server replied with error {s}.','dl.broken':'The connection dropped before the download finished.',
-  'dl.blocked':'The server does not allow downloading from inside this page. Use the button below; if the video opens in a tab instead, press Ctrl+S to save it.',
+  'dl.blocked':'The server answered, but it doesn’t let this page save the file itself (no CORS permission). Use the button below. From now on, downloads from this server go to the browser directly. If the video opens in a tab instead, press Ctrl+S to save it.',
   'dl.direct':'Download handed to the browser. If the video opens in a tab instead, press Ctrl+S to save it.',
   'dl.viaBrowser':'Download with the browser',
   'dl.note':'Each download uses one of your account’s connections. Keep this page open until it finishes.',
@@ -1149,16 +1161,16 @@ en: {
   't.linkCopied':'M3U link copied ✓',
   'pb.fmt':'Default live stream format','pb.fmtHint':'TS works with most servers; HLS (m3u8) suits some servers and Safari. Also used for exported links.',
   'pb.autoNext':'Auto-play next episode','pb.autoNextHint':'When an episode ends, the next one starts automatically.','pb.enabled':'Enabled',
-  'pb.proxy':'Connection through the site proxy','pb.proxyHint':'Only used when the site is opened over https (for example on Vercel) and the IPTV server uses http, which browsers block. Requests then pass through your own site, so the provider sees the site’s server address instead of yours.',
+  'pb.proxy':'Connection through the site proxy','pb.proxyHint':'Only used when the site is opened over https (for example on Vercel or Hostinger) and the IPTV server uses http, which browsers block. Requests then pass through your own site, so the provider sees the site’s server address instead of yours.',
   'pb.proxyAuto':'Automatic','pb.proxyOff':'Off',
-  'px.st.on':'Proxy found on this site (api/proxy)','px.st.none':'No proxy on this site','px.st.off':'Turned off','px.st.local':'Not needed — opened from a file on this device','px.st.checking':'Checking…',
+  'px.st.on':'Proxy found on this site ({p})','px.st.none':'No proxy on this site','px.st.off':'Turned off','px.st.local':'Not needed — opened from a file on this device','px.st.checking':'Checking…',
   'route.on':'This site uses https and this server uses http, so the connection goes through the site’s proxy.',
-  'route.none':'This site uses https but this server uses http, so the browser will block the connection.\nFix: allow “Insecure content” for this site in the browser (see Settings → Playback), add the proxy file api/proxy.js to the site, or open the app from the HTML file on your computer.',
+  'route.none':'This site uses https but this server uses http, so the browser will block the connection.\nFix: allow “Insecure content” for this site in the browser (see Settings → Playback), add the proxy file to the site (api/proxy.php on PHP hosting such as Hostinger, or api/proxy.js on Vercel), or open the app from the HTML file on your computer.',
   'route.direct':'This site uses https, but the browser allows it to load http content, so the app connects straight to this server — like the local copy.',
   'pb.directHow':'Most reliable on an https site: let the browser connect straight to your server. In Chrome or Edge on a computer, click the icon at the left of the address bar → Site settings → Insecure content → Allow, then reload this page. The app then works like the local copy — videos come straight to your device, without the proxy. This lowers protection for this one site only.',
   'dx.st.yes':'Direct connection: allowed by the browser','dx.st.no':'Direct connection: blocked by the browser','dx.st.na':'Direct connection: not needed here','dx.st.unknown':'Direct connection: not checked yet — add a server first','dx.st.checking':'Direct connection: checking…',
   'pm.px':'The site’s proxy could not load this stream: {m}\nMost reliable fix: allow “Insecure content” for this site (see Settings → Playback), then reload.',
-  'pm.pxRefused':'The IPTV server refused this stream when the site’s proxy asked for it (HTTP {s}). Many providers block streaming to cloud servers such as Vercel, limit connections, or tie each stream to one address.\nMost reliable fix: allow “Insecure content” for this site (see Settings → Playback), then reload.',
+  'pm.pxRefused':'The IPTV server refused this stream when the site’s proxy asked for it (HTTP {s}). Many providers block streaming to hosting or cloud servers, limit connections, or tie each stream to one address.\nMost reliable fix: allow “Insecure content” for this site (see Settings → Playback), then reload.',
   'pm.pxStatus':'The IPTV server answered this stream with error {s} when the site’s proxy asked for it.\nMost reliable fix: allow “Insecure content” for this site (see Settings → Playback), then reload.',
   'pm.pxNotMedia':'The IPTV server sent back a page instead of the video when the site’s proxy asked for it (HTTP {s}) — usually a refusal or a connection-limit message.\nMost reliable fix: allow “Insecure content” for this site (see Settings → Playback), then reload.',
   'pm.pxMedia':'This video didn’t play through the site’s proxy.\nIf it plays in the local copy, allow “Insecure content” for this site (see Settings → Playback) and reload, so the browser loads it straight from your server.',
@@ -1175,7 +1187,7 @@ en: {
   'p.native':'HLS (browser player)',
   'pm.cors':'The stream’s server answers, but doesn’t let this page read its reply (it sends no CORS permission) — the reply may be the stream or an error such as “connection limit reached”.\n{fix}',
   'pm.corsFixLocal':'Open the channel from your Vercel site, whose proxy can relay it, or use “Play in VLC”.',
-  'pm.corsFixWeb':'Add the proxy file api/proxy.js to this site so it can relay the stream, or use “Play in VLC”.',
+  'pm.corsFixWeb':'Add the proxy file to this site (api/proxy.php on PHP hosting, or api/proxy.js on Vercel) so it can relay the stream, or use “Play in VLC”.',
   'pm.unreachable':'The stream’s server didn’t answer — the channel may be offline right now, or its server dropped the connection (some do when the connection limit is reached).\nTry again in a minute, or another channel.',
   'pm.refused':'The server refused this stream (HTTP {s}).\nWith IPTV this usually means the account’s connections are in use: the channel you just left can stay counted for up to a minute, especially with HLS. Wait a moment and try again; on single-connection accounts the TS format frees the connection faster when you switch channels.',
   'p.compatOn':'Compatibility mode: this film’s {list} audio is converted in the browser so it plays with sound. The picture is not re-encoded.',
@@ -1187,13 +1199,13 @@ en: {
   'pm.limit':'Your account is already using all of its connections ({a} of {m}).\nStop playback on other devices or apps, wait a minute, then try again.',
   'pm.accStatus':'The server reports this account as “{s}”, so it refuses streams.',
   'route.off':'This site uses https but this server uses http, so the browser will block the connection while the proxy is turned off (Settings → Playback).',
-  'err.mixed':'The browser blocked the connection: this site is opened over a secure link (https) but the IPTV server uses http, and browsers don’t let a secure page load data from a non-secure server.\nFix: allow “Insecure content” for this site in the browser (see Settings → Playback), add the proxy file api/proxy.js to the site, use your provider’s https link if it has one, or open the app from the HTML file on your computer.',
+  'err.mixed':'The browser blocked the connection: this site is opened over a secure link (https) but the IPTV server uses http, and browsers don’t let a secure page load data from a non-secure server.\nFix: allow “Insecure content” for this site in the browser (see Settings → Playback), add the proxy file to the site (api/proxy.php on PHP hosting such as Hostinger, or api/proxy.js on Vercel), use your provider’s https link if it has one, or open the app from the HTML file on your computer.',
   'err.mixedOff':'The browser blocked the connection: this site uses https and the IPTV server uses http. Turn on “Connection through the site proxy” in Settings → Playback.',
   'err.proxy':'The site’s proxy could not complete the request: {m}',
-  'px.unreachable':'it could not reach the IPTV server. Some providers block connections that come from cloud servers such as Vercel.',
+  'px.unreachable':'it could not reach the IPTV server. Some providers block connections that come from hosting or cloud servers.',
   'px.timeout':'the IPTV server did not answer in time.',
-  'pm.mixed':'The browser blocks this stream: the site uses https and the stream uses http.\nAllow “Insecure content” for this site (see Settings → Playback), add the proxy file api/proxy.js to the site, or use “Play in VLC”.',
-  'p.popMixed':'The browser blocks this stream on an https site. Add api/proxy.js to the site, or use “Play in VLC”.',
+  'pm.mixed':'The browser blocks this stream: the site uses https and the stream uses http.\nAllow “Insecure content” for this site (see Settings → Playback), add the proxy file to the site (api/proxy.php or api/proxy.js), or use “Play in VLC”.',
+  'p.popMixed':'The browser blocks this stream on an https site. Add the proxy file (api/proxy.php or api/proxy.js) to the site, or use “Play in VLC”.',
   'dl.mixed':'Download handed to the browser. Because the site uses https and the server uses http, the browser may say the file can’t be downloaded securely — choose “Keep” to continue.',
   'about.desc':'A web-based IPTV player and M3U/M3U8 playlist generator for Xtream Codes servers. It runs entirely in your browser — your details are sent only to your own IPTV server.',
   'about.version':'Version','about.released':'Release date & time','about.dev':'Developer',
@@ -1201,6 +1213,18 @@ en: {
   'foot.ver':'v{v} · Released {d}','foot.dev':'Developed by {dev}'
 },
 ar: {
+  'err.deniedProxyStale':'سيرفر IPTV رفض الاتصال القادم عبر سيرفر هذا الموقع (كثير من المزوّدين لا يقبلون الحساب إلا من شبكة المشترك نفسه). والاتصال المباشر لم ينجح أيضاً، لأن هذه الصفحة المفتوحة نسخة قديمة من وقت كانت الاستضافة ترسل فيه «upgrade-insecure-requests».\nالحل: اضغط Ctrl+F5 (أو Ctrl+Shift+R) لإعادة تحميل الصفحة بالكامل، ثم افحص مرة أخرى.',
+  'route.stale':'هذه الصفحة المفتوحة نسخة قديمة احتفظ بها المتصفح من وقت كانت الاستضافة ترسل فيه «upgrade-insecure-requests»، لذلك ما زال المتصفح يحوّل روابط http:// إلى https:// ولا يستطيع الاتصال بهذا السيرفر مباشرة. الموقع لم يعد يرسله.\nالحل: اضغط Ctrl+F5 (أو Ctrl+Shift+R) لإعادة تحميل الصفحة بالكامل.',
+  'dx.st.stale':'الاتصال المباشر: ممنوع بسبب نسخة قديمة من هذه الصفحة (اضغط Ctrl+F5)',
+  'dl.auto':'هذا السيرفر لا يسمح للصفحة بحفظ الملفات بنفسها، لذلك تم تحويل التحميل إلى المتصفح. لو فُتح الفيديو في تبويب بدلاً من التحميل، اضغط Ctrl+S لحفظه.',
+  'dl.checking':'جارٍ فحص سبب فشل التحميل…',
+  'dl.unreach':'السيرفر لم يرد على طلب هذا الملف. قد يكون مشغولاً أو متوقفاً، أو أن الملف لم يعد موجوداً. حاول لاحقاً، أو استخدم الزر بالأسفل.',
+  'err.deniedProxyUp':'سيرفر IPTV رفض الاتصال القادم عبر سيرفر هذا الموقع (كثير من المزوّدين لا يقبلون الحساب إلا من شبكة المشترك نفسه). والاتصال المباشر غير ممكن أيضاً، لأن استضافة الموقع ترسل «upgrade-insecure-requests».\nالحل: ضع ملف ‎.htaccess المرفق مع البرنامج في مجلد البرنامج (أو أوقف «Force HTTPS» من لوحة الاستضافة)، ثم اسمح بـ«المحتوى غير الآمن» لهذا الموقع وأعد تحميل الصفحة.',
+  'route.upgrade':'استضافة هذا الموقع ترسل «Content-Security-Policy: upgrade-insecure-requests» (يضيفه خيار «Force HTTPS» في Hostinger). عندها يحوّل المتصفح كل رابط http:// إلى https://، فلا يستطيع الاتصال بهذا السيرفر مباشرة حتى مع السماح بـ«المحتوى غير الآمن»، وتمر الطلبات عبر وسيط الموقع بدلاً من ذلك.\nالحل: ضع ملف ‎.htaccess المرفق مع البرنامج في مجلد البرنامج، أو أوقف «Force HTTPS» من لوحة الاستضافة، ثم اسمح بـ«المحتوى غير الآمن» لهذا الموقع وأعد تحميل الصفحة.',
+  'dx.st.upgrade':'الاتصال المباشر: ممنوع من الموقع نفسه (upgrade-insecure-requests)',
+  'err.deniedProxy':'سيرفر IPTV رفض الاتصال القادم عبر سيرفر هذا الموقع. كثير من المزوّدين لا يقبلون الحساب إلا من شبكة المشترك نفسه، أو يمنعون الاتصالات القادمة من سيرفرات الاستضافة.\nالحل: اسمح بـ«المحتوى غير الآمن» لهذا الموقع في المتصفح (التفاصيل في الإعدادات ← التشغيل) ليتصل المتصفح مباشرة من شبكتك، أو افتح البرنامج من ملف HTML على جهازك.',
+  'px.curl':'PHP على هذه الاستضافة لا يحتوي على cURL. فعّل إضافة «curl» من إعدادات PHP في لوحة الاستضافة.',
+  'px.port':'لم يستطع الاتصال بمنفذ (port) سيرفر IPTV. إما أن السيرفر متوقف، أو أن الاستضافة تمنع الاتصالات الخارجة إلى منافذ غير 80 و443 (شائع في الاستضافات المشتركة).',
   'nav.library':'المكتبة','nav.export':'التصدير','nav.settings':'الإعدادات','nav.guide':'دليل البرامج',
   'g.title':'دليل البرامج','g.desc':'ما يُعرض الآن وما يليه على قنواتك، والجدول الكامل لكل قناة — عندما يوفّر السيرفر دليل البرامج (EPG).',
   'g.empty.title':'لا توجد قنوات بعد','g.empty.desc':'اجلب القنوات المباشرة من المكتبة أولاً؛ الدليل يُبنى منها.','g.empty.btn':'فتح المكتبة',
@@ -1280,7 +1304,7 @@ ar: {
   'sort.label':'الترتيب','sort.default':'ترتيب السيرفر','sort.new':'الأحدث إضافة','sort.old':'الأقدم إضافة','sort.name':'الاسم (أ–ي)',
   'dl.title':'التحميلات','dl.clear':'مسح المنتهي','dl.min':'إظهار / إخفاء القائمة','dl.cancel':'إلغاء التحميل','dl.done':'اكتمل','dl.cancelled':'أُلغي','dl.failed':'فشل',
   'dl.finished':'اكتمل التحميل: {f}','dl.http':'ردّ السيرفر بخطأ {s}.','dl.broken':'انقطع الاتصال قبل اكتمال التحميل.',
-  'dl.blocked':'السيرفر لا يسمح بالتحميل من داخل الصفحة. استخدم الزر بالأسفل؛ ولو فُتح الفيديو في تبويب بدلاً من التحميل، اضغط Ctrl+S لحفظه.',
+  'dl.blocked':'السيرفر ردّ، لكنه لا يسمح لهذه الصفحة بحفظ الملف بنفسها (لا يوجد إذن CORS). استخدم الزر بالأسفل. من الآن فصاعداً ستذهب تحميلات هذا السيرفر إلى المتصفح مباشرة. لو فُتح الفيديو في تبويب بدلاً من التحميل، اضغط Ctrl+S لحفظه.',
   'dl.direct':'تم تحويل التحميل إلى المتصفح. لو فُتح الفيديو في تبويب بدلاً من التحميل، اضغط Ctrl+S لحفظه.',
   'dl.viaBrowser':'تحميل عن طريق المتصفح',
   'dl.note':'كل تحميل يستهلك اتصالاً من اتصالات حسابك. اترك الصفحة مفتوحة حتى ينتهي.',
@@ -1338,16 +1362,16 @@ ar: {
   't.linkCopied':'تم نسخ رابط M3U ✓',
   'pb.fmt':'صيغة البث المباشر الافتراضية','pb.fmtHint':'صيغة TS تعمل مع أغلب السيرفرات، و HLS (m3u8) مناسبة لبعض السيرفرات ولمتصفح Safari. تُستخدم أيضاً في روابط التصدير.',
   'pb.autoNext':'تشغيل الحلقة التالية تلقائياً','pb.autoNextHint':'عند انتهاء الحلقة تبدأ الحلقة التالية تلقائياً.','pb.enabled':'مفعّل',
-  'pb.proxy':'الاتصال عبر وسيط الموقع','pb.proxyHint':'يُستخدم فقط عندما يكون الموقع مفتوحاً برابط https (مثل Vercel) وسيرفر IPTV يستخدم http، وهو ما تمنعه المتصفحات. تمر الطلبات حينها عبر موقعك أنت، فيرى المزوّد عنوان سيرفر الموقع بدلاً من عنوانك.',
+  'pb.proxy':'الاتصال عبر وسيط الموقع','pb.proxyHint':'يُستخدم فقط عندما يكون الموقع مفتوحاً برابط https (مثل Vercel أو Hostinger) وسيرفر IPTV يستخدم http، وهو ما تمنعه المتصفحات. تمر الطلبات حينها عبر موقعك أنت، فيرى المزوّد عنوان سيرفر الموقع بدلاً من عنوانك.',
   'pb.proxyAuto':'تلقائي','pb.proxyOff':'إيقاف',
-  'px.st.on':'الوسيط موجود على هذا الموقع (api/proxy)','px.st.none':'لا يوجد وسيط على هذا الموقع','px.st.off':'متوقف','px.st.local':'غير مطلوب — البرنامج مفتوح من ملف على هذا الجهاز','px.st.checking':'جاري الفحص…',
+  'px.st.on':'الوسيط موجود على هذا الموقع ({p})','px.st.none':'لا يوجد وسيط على هذا الموقع','px.st.off':'متوقف','px.st.local':'غير مطلوب — البرنامج مفتوح من ملف على هذا الجهاز','px.st.checking':'جاري الفحص…',
   'route.on':'الموقع يستخدم https والسيرفر يستخدم http، لذلك يتم الاتصال عبر وسيط الموقع.',
-  'route.none':'الموقع يستخدم https بينما السيرفر يستخدم http، لذلك سيمنع المتصفح الاتصال.\nالحل: اسمح بـ«المحتوى غير الآمن» لهذا الموقع في المتصفح (التفاصيل في الإعدادات ← التشغيل)، أو أضف ملف الوسيط api/proxy.js إلى الموقع، أو افتح البرنامج من ملف HTML على جهازك.',
+  'route.none':'الموقع يستخدم https بينما السيرفر يستخدم http، لذلك سيمنع المتصفح الاتصال.\nالحل: اسمح بـ«المحتوى غير الآمن» لهذا الموقع في المتصفح (التفاصيل في الإعدادات ← التشغيل)، أو أضف ملف الوسيط إلى الموقع (api/proxy.php على استضافة PHP مثل Hostinger، أو api/proxy.js على Vercel)، أو افتح البرنامج من ملف HTML على جهازك.',
   'route.direct':'الموقع يستخدم https لكن المتصفح يسمح له بتحميل محتوى http، لذلك يتصل البرنامج بالسيرفر مباشرة — مثل النسخة المحلية.',
   'pb.directHow':'الحل الأضمن على موقع https: اسمح للمتصفح بالاتصال بسيرفرك مباشرة. في Chrome أو Edge على الكمبيوتر: اضغط على الأيقونة يسار شريط العنوان ← إعدادات الموقع ← «المحتوى غير الآمن» (Insecure content) ← السماح، ثم أعد تحميل الصفحة. بعدها يعمل البرنامج مثل النسخة المحلية تماماً — الفيديو يصل لجهازك من السيرفر مباشرة دون المرور بالوسيط. هذا يخفف الحماية لهذا الموقع وحده فقط.',
   'dx.st.yes':'الاتصال المباشر: مسموح من المتصفح','dx.st.no':'الاتصال المباشر: ممنوع من المتصفح','dx.st.na':'الاتصال المباشر: غير مطلوب هنا','dx.st.unknown':'الاتصال المباشر: لم يُفحص بعد — أضف سيرفراً أولاً','dx.st.checking':'الاتصال المباشر: جاري الفحص…',
   'pm.px':'وسيط الموقع لم يستطع تحميل هذا البث: {m}\nالحل الأضمن: اسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل)، ثم أعد تحميل الصفحة.',
-  'pm.pxRefused':'سيرفر IPTV رفض هذا البث عندما طلبه وسيط الموقع (HTTP {s}). كثير من المزوّدين يمنعون البث للسيرفرات السحابية مثل Vercel، أو يحددون عدد الاتصالات، أو يربطون كل بث بعنوان واحد.\nالحل الأضمن: اسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل)، ثم أعد تحميل الصفحة.',
+  'pm.pxRefused':'سيرفر IPTV رفض هذا البث عندما طلبه وسيط الموقع (HTTP {s}). كثير من المزوّدين يمنعون البث لسيرفرات الاستضافة أو السيرفرات السحابية، أو يحددون عدد الاتصالات، أو يربطون كل بث بعنوان واحد.\nالحل الأضمن: اسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل)، ثم أعد تحميل الصفحة.',
   'pm.pxStatus':'سيرفر IPTV ردّ على هذا البث بالخطأ {s} عندما طلبه وسيط الموقع.\nالحل الأضمن: اسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل)، ثم أعد تحميل الصفحة.',
   'pm.pxNotMedia':'سيرفر IPTV أرسل صفحة بدلاً من الفيديو عندما طلبه وسيط الموقع (HTTP {s}) — غالباً رسالة رفض أو تجاوز لعدد الاتصالات.\nالحل الأضمن: اسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل)، ثم أعد تحميل الصفحة.',
   'pm.pxMedia':'لم يعمل هذا الفيديو عبر وسيط الموقع.\nلو كان يعمل في النسخة المحلية، اسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل) وأعد تحميل الصفحة، ليحمّله المتصفح من السيرفر مباشرة.',
@@ -1364,7 +1388,7 @@ ar: {
   'p.native':'HLS (مشغّل المتصفح)',
   'pm.cors':'سيرفر البث يرد، لكنه لا يسمح لهذه الصفحة بقراءة رده (لا يرسل إذن CORS) — قد يكون الرد هو البث نفسه أو رسالة خطأ مثل «تم الوصول للحد الأقصى من الاتصالات».\n{fix}',
   'pm.corsFixLocal':'افتح القناة من موقعك على Vercel ليمررها الوسيط، أو استخدم «تشغيل في VLC».',
-  'pm.corsFixWeb':'أضف ملف الوسيط api/proxy.js لهذا الموقع ليمرر البث، أو استخدم «تشغيل في VLC».',
+  'pm.corsFixWeb':'أضف ملف الوسيط لهذا الموقع (api/proxy.php على استضافة PHP، أو api/proxy.js على Vercel) ليمرر البث، أو استخدم «تشغيل في VLC».',
   'pm.unreachable':'سيرفر البث لم يرد — قد تكون القناة متوقفة حالياً، أو قطع السيرفر الاتصال (بعض السيرفرات تفعل ذلك عند الوصول للحد الأقصى من الاتصالات).\nحاول بعد دقيقة، أو جرّب قناة أخرى.',
   'pm.refused':'السيرفر رفض هذا البث (HTTP {s}).\nفي IPTV يعني هذا غالباً أن اتصالات الحساب مستخدمة: القناة التي تركتها للتو قد تبقى محسوبة حتى دقيقة، خصوصاً بصيغة HLS. انتظر قليلاً وحاول مرة أخرى؛ وفي الحسابات ذات الاتصال الواحد تحرر صيغة TS الاتصال أسرع عند التنقل بين القنوات.',
   'p.compatOn':'وضع التوافق: صوت هذا الفيلم بصيغة {list} يتم تحويله داخل المتصفح ليعمل بالصوت. الصورة لا يُعاد ترميزها.',
@@ -1376,13 +1400,13 @@ ar: {
   'pm.limit':'حسابك يستخدم كل الاتصالات المسموحة له ({a} من {m}).\nأوقف التشغيل على الأجهزة أو التطبيقات الأخرى، وانتظر دقيقة، ثم حاول مرة أخرى.',
   'pm.accStatus':'السيرفر يعرض حالة هذا الحساب «{s}»، لذلك يرفض البث.',
   'route.off':'الموقع يستخدم https بينما السيرفر يستخدم http، لذلك سيمنع المتصفح الاتصال طالما الوسيط متوقف (الإعدادات ← التشغيل).',
-  'err.mixed':'المتصفح منع الاتصال: الموقع مفتوح برابط آمن (https) بينما سيرفر IPTV يستخدم http، والمتصفحات لا تسمح لصفحة آمنة بجلب بيانات من سيرفر غير آمن.\nالحل: اسمح بـ«المحتوى غير الآمن» لهذا الموقع في المتصفح (التفاصيل في الإعدادات ← التشغيل)، أو أضف ملف الوسيط api/proxy.js إلى الموقع، أو استخدم رابط https من مزوّد الخدمة إن وُجد، أو افتح البرنامج من ملف HTML على جهازك.',
+  'err.mixed':'المتصفح منع الاتصال: الموقع مفتوح برابط آمن (https) بينما سيرفر IPTV يستخدم http، والمتصفحات لا تسمح لصفحة آمنة بجلب بيانات من سيرفر غير آمن.\nالحل: اسمح بـ«المحتوى غير الآمن» لهذا الموقع في المتصفح (التفاصيل في الإعدادات ← التشغيل)، أو أضف ملف الوسيط إلى الموقع (api/proxy.php على استضافة PHP مثل Hostinger، أو api/proxy.js على Vercel)، أو استخدم رابط https من مزوّد الخدمة إن وُجد، أو افتح البرنامج من ملف HTML على جهازك.',
   'err.mixedOff':'المتصفح منع الاتصال: الموقع يستخدم https والسيرفر يستخدم http. فعّل «الاتصال عبر وسيط الموقع» من الإعدادات ← التشغيل.',
   'err.proxy':'وسيط الموقع لم يستطع إتمام الطلب: {m}',
-  'px.unreachable':'لم يستطع الوصول لسيرفر IPTV. بعض المزوّدين يمنعون الاتصالات القادمة من السيرفرات السحابية مثل Vercel.',
+  'px.unreachable':'لم يستطع الوصول لسيرفر IPTV. بعض المزوّدين يمنعون الاتصالات القادمة من سيرفرات الاستضافة أو السيرفرات السحابية.',
   'px.timeout':'سيرفر IPTV لم يرد في الوقت المحدد.',
-  'pm.mixed':'المتصفح يمنع هذا البث: الموقع يستخدم https والبث يستخدم http.\nاسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل)، أو أضف ملف الوسيط api/proxy.js إلى الموقع، أو استخدم «تشغيل في VLC».',
-  'p.popMixed':'المتصفح يمنع هذا البث على موقع https. أضف api/proxy.js إلى الموقع، أو استخدم «تشغيل في VLC».',
+  'pm.mixed':'المتصفح يمنع هذا البث: الموقع يستخدم https والبث يستخدم http.\nاسمح بـ«المحتوى غير الآمن» لهذا الموقع (التفاصيل في الإعدادات ← التشغيل)، أو أضف ملف الوسيط إلى الموقع (api/proxy.php أو api/proxy.js)، أو استخدم «تشغيل في VLC».',
+  'p.popMixed':'المتصفح يمنع هذا البث على موقع https. أضف ملف الوسيط (api/proxy.php أو api/proxy.js) إلى الموقع، أو استخدم «تشغيل في VLC».',
   'dl.mixed':'تم تحويل التحميل إلى المتصفح. لأن الموقع يستخدم https والسيرفر يستخدم http، قد يقول المتصفح إن الملف لا يمكن تحميله بأمان — اختر «الاحتفاظ» (Keep) للمتابعة.',
   'about.desc':'مشغّل IPTV على الويب ومولّد قوائم M3U/M3U8 لسيرفرات Xtream Codes. يعمل بالكامل داخل متصفحك — لا يتم إرسال بياناتك لأي جهة غير سيرفر الاشتراك الخاص بك.',
   'about.version':'الإصدار','about.released':'تاريخ ووقت الإصدار','about.dev':'المطوّر',
@@ -1464,31 +1488,74 @@ const xmltvUrl = acc => `${acc.server}/xmltv.php?username=${enc(acc.username)}&p
 const apiBase = acc => `${acc.server}/player_api.php?username=${enc(acc.username)}&password=${enc(acc.password)}`;
 
 /* ---- https sites and http servers ----
-   Hosts such as Vercel serve the app over https; browsers then block every request to an http:// IPTV server
-   ("mixed content"). When the site also has the proxy function (api/proxy.js), those requests go through it. */
+   Hosts such as Vercel or Hostinger serve the app over https; browsers then block every request to an http:// IPTV
+   server ("mixed content"). When the site also has the proxy (api/proxy.php on PHP hosting, api/proxy.js on Vercel),
+   those requests go through it. */
 const SECURE_PAGE = location.protocol === 'https:';
 const POPOUT = /^https?:$/.test(location.protocol) && new URLSearchParams(location.search).get('popout') === '1';
 const ON_WEB = /^https?:$/.test(location.protocol);
-const PROXY = { state: 'unknown', ok: false, promise: null };   // unknown | checking | on | none
+const PROXY = { state: 'unknown', ok: false, promise: null, base: '', b64: false };   // unknown | checking | on | none; base: the proxy's address
 const isHttp = u => /^http:\/\//i.test(String(u || ''));
 /* when the viewer allows "Insecure content" for this site, the browser can reach http servers directly — like the local copy */
 const DIRECT = { state: 'unknown', tried: new Map() };   // unknown | yes | no
+/* some hosts (Hostinger's "Force HTTPS") send "Content-Security-Policy: upgrade-insecure-requests" with the page: the browser
+   then turns every http:// link into https://, so a direct connection fails even with "Insecure content" allowed */
+// doc: this open page applies it (seen when an http:// test request leaves as https://); head: the site sends it now.
+// doc without head = a copy of the page the browser kept from before the header was removed: a full reload (Ctrl+F5) fixes it.
+const SITE_CSP = { upgrade: false, stale: false, doc: false, head: false, checked: null };
+function checkPageUpgrade(){
+  if (!SECURE_PAGE) return Promise.resolve(false);
+  return SITE_CSP.checked || (SITE_CSP.checked = (async () => {
+    const meta = [...document.querySelectorAll('meta[http-equiv]')].some(m => /content-security-policy/i.test(m.httpEquiv) && /upgrade-insecure-requests/i.test(m.content));
+    let head = false;
+    try {
+      const r = await fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      head = /upgrade-insecure-requests/i.test(r.headers.get('content-security-policy') || '');
+    } catch {}
+    SITE_CSP.head = meta || head;
+    SITE_CSP.stale = SITE_CSP.doc && !SITE_CSP.head;
+    return (SITE_CSP.upgrade = SITE_CSP.doc || SITE_CSP.head);
+  })());
+}
+/* notices whether a request to an http:// address actually left as https:// (the resource timing entry carries the real address) */
+function upgradeWatch(u){
+  const w = { hit: false, want: '', stop(){} };
+  try {
+    const want = new URL(u); want.protocol = 'https:'; w.want = want.href;
+    const po = new PerformanceObserver(l => { if (l.getEntries().some(e => e.name === w.want)) w.hit = true; });
+    po.observe({ type: 'resource' }); w.stop = () => po.disconnect();
+  } catch {}
+  w.seen = () => w.hit || (!!w.want && performance.getEntriesByName(w.want).length > 0);
+  return w;
+}
 const mixedBlocked = u => SECURE_PAGE && isHttp(u) && DIRECT.state !== 'yes';
 function ensureDirect(u){
   if (!SECURE_PAGE || !isHttp(u) || DIRECT.state === 'yes') return Promise.resolve();
   let origin; try { origin = new URL(u).origin; } catch { return Promise.resolve(); }
   if (!DIRECT.tried.has(origin)) DIRECT.tried.set(origin, (async () => {
+    const probe = origin + '/player_api.php', w = upgradeWatch(probe);
     try {
-      await fetch(origin + '/player_api.php', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000) });
+      await fetch(probe, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000) });
       DIRECT.state = 'yes';
-    } catch { if (DIRECT.state !== 'yes') DIRECT.state = 'no'; }
+    } catch {
+      if (DIRECT.state !== 'yes'){
+        DIRECT.state = 'no';
+        await new Promise(r => setTimeout(r, 400));                   // the timing entry of a failed request comes a moment later
+        SITE_CSP.doc = SITE_CSP.doc || w.seen();
+        await checkPageUpgrade();
+      }
+    }
+    w.stop();
     renderProxyStatus();
     if (DIRECT.state === 'yes' && state.sources.length) renderLib();
   })());
   return DIRECT.tried.get(origin);
 }
 const proxyAllowed = () => ON_WEB && S.proxy !== 'off';
-const proxied = u => location.origin + '/api/proxy?u=' + enc(u);
+// the PHP proxy takes the link as base64url ("b"): a plain http:// link in the address trips shared hosts' firewall rules
+const b64url = s => { let b = ''; for (const c of new TextEncoder().encode(s)) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64url = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch { return ''; } };
+const proxied = u => (PROXY.base || location.origin + '/api/proxy') + (PROXY.b64 ? '?b=' + b64url(u) : '?u=' + enc(u));
 const useProxy = u => mixedBlocked(u) && proxyAllowed() && PROXY.ok;
 const mediaUrl = u => useProxy(u) ? proxied(u) : u;
 function detectProxy(){
@@ -1496,11 +1563,20 @@ function detectProxy(){
   if (PROXY.promise) return PROXY.promise;
   PROXY.state = 'checking';
   PROXY.promise = (async () => {
-    try {
-      const r = await fetch('/api/proxy?ping=1', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    // the proxy sits next to the app (api/proxy.php on PHP hosting such as Hostinger, api/proxy on Vercel),
+    // or at the site's root; the first one that answers, in this order, is used
+    const here = new URL('.', location.href).href;
+    const places = [...new Set([new URL('api/proxy.php', here).href, new URL('api/proxy', here).href, location.origin + '/api/proxy', location.origin + '/api/proxy.php'])];
+    const ping = async u => {
+      const r = await fetch(u + '?ping=1', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
       const j = r.ok ? await r.json() : null;
-      PROXY.ok = !!(j && j.iskander === 'proxy');
-    } catch { PROXY.ok = false; }
+      if (!(j && j.iskander === 'proxy')) throw new Error('no proxy');
+      return { u, b64: !!j.b64 };
+    };
+    const found = (await Promise.allSettled(places.map(ping))).find(x => x.status === 'fulfilled');
+    PROXY.base = found ? found.value.u : '';
+    PROXY.b64 = !!(found && found.value.b64);
+    PROXY.ok = !!found;
     PROXY.state = PROXY.ok ? 'on' : 'none';
     return PROXY.ok;
   })();
@@ -1509,9 +1585,9 @@ function detectProxy(){
 function renderProxyStatus(){
   const st = !ON_WEB ? 'local' : S.proxy === 'off' ? 'off' : PROXY.state === 'on' ? 'on' : PROXY.state === 'none' ? 'none' : 'checking';
   const el = $('#proxyStatus');
-  el.textContent = t('px.st.' + st);
+  el.textContent = t('px.st.' + st, { p: PROXY.base ? new URL(PROXY.base).pathname : 'api/proxy' });
   el.className = 'badge ' + ({ on: 'ok', none: 'warn' }[st] || 'muted');
-  const ds = !SECURE_PAGE ? 'na' : DIRECT.state === 'yes' ? 'yes' : DIRECT.state === 'no' ? 'no' : DIRECT.tried.size ? 'checking' : 'unknown';
+  const ds = !SECURE_PAGE ? 'na' : DIRECT.state === 'yes' ? 'yes' : DIRECT.state === 'no' ? (SITE_CSP.stale ? 'stale' : SITE_CSP.upgrade ? 'upgrade' : 'no') : DIRECT.tried.size ? 'checking' : 'unknown';
   const de = $('#directStatus');
   de.textContent = t('dx.st.' + ds);
   de.className = 'badge ' + ({ yes: 'ok', no: 'warn' }[ds] || 'muted');
@@ -1521,6 +1597,7 @@ function renderRouteNote(){
   const el = $('#routeNote');
   const server = formAccount().server;
   if (SECURE_PAGE && isHttp(server) && DIRECT.state === 'yes'){ showMsg(el, 'ok', t('route.direct')); return; }
+  if (SECURE_PAGE && isHttp(server) && SITE_CSP.upgrade){ showMsg(el, 'warn', t(SITE_CSP.stale ? 'route.stale' : 'route.upgrade')); return; }
   if (!mixedBlocked(server)){ hideMsg(el); return; }
   if (!proxyAllowed()) showMsg(el, 'warn', t('route.off'));
   else if (PROXY.state === 'on') showMsg(el, 'ok', t('route.on'));
@@ -1851,7 +1928,8 @@ async function apiFetch(url, timeoutMs){
       const k = 'px.' + j.code;
       throw new FriendlyError(t('err.proxy', { m: I18N.en[k] ? t(k) : (j.error || 'HTTP ' + r.status) }));
     }
-    if (r.status === 401 || r.status === 403) throw new FriendlyError(t('err.denied'));
+    // through the proxy, a refusal usually means the provider does not accept connections from the hosting server
+    if (r.status === 401 || r.status === 403) throw new FriendlyError(t(!isProxiedUrl(url) ? 'err.denied' : SITE_CSP.stale ? 'err.deniedProxyStale' : SITE_CSP.upgrade ? 'err.deniedProxyUp' : 'err.deniedProxy'));
     if (!r.ok) throw new FriendlyError(t('err.http', { s: r.status }));
     const txt = await r.text();
     try { return JSON.parse(txt); } catch { throw new FriendlyError(t('err.json')); }
@@ -3062,7 +3140,7 @@ function fmtBytes(n){
 function downloadFromGrid(si, ii){
   const src = state.sources[si], it = src && src.items[ii]; if (!it || !canDownload(it)) return;
   const url = streamUrl(src, it);
-  startDownload({ title: it.name, url, ext: it.imported ? extOf(url) : (it.ext || extOf(url)) });
+  startDownload({ title: it.name, url, ext: it.imported ? extOf(url) : (it.ext || extOf(url)), acc: src.acc });
 }
 function directDownload(url, name){
   const a = document.createElement('a'); a.href = url; a.download = name; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -3072,11 +3150,35 @@ function addJob(j){
   const job = Object.assign({ id: ++DL.seq, got: 0, total: 0, speed: 0, last: 0, errKey: '', errVars: null }, j);
   DL.list.unshift(job); DL.open = true; renderDownloads(); return job;
 }
+/* servers that answer but don't let a page read their files (no CORS): their downloads go straight to the browser for a week */
+const DLNC_KEY = 'iskander.dlNoCors';
+const originOf = u => { try { return new URL(u).origin; } catch { return ''; } };
+const dlNoCorsMap = () => { try { return JSON.parse(localStorage.getItem(DLNC_KEY) || '{}') || {}; } catch { return {}; } };
+const dlNoCors = u => { const o = originOf(u), at = dlNoCorsMap()[o]; return !!o && at > Date.now() - 7 * 864e5; };
+const dlNoCorsMark = u => { const o = originOf(u); if (!o) return; const m = dlNoCorsMap(); m[o] = Date.now(); try { localStorage.setItem(DLNC_KEY, JSON.stringify(m)); } catch {} };
+/* the file request failed before any data arrived: no answer at all, every connection of the account in use,
+   or an answer the page isn't allowed to read (no CORS) */
+async function dlWhy(e){
+  const c = new AbortController(); const tm = setTimeout(() => c.abort(), 10000);
+  try { await fetch(e.url, { mode: 'no-cors', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal }); }
+  catch { return { key: 'dl.unreach' }; }
+  finally { clearTimeout(tm); c.abort(); }                          // the answer is enough: don't fetch the film itself
+  if (e.acc){
+    try {
+      const info = infoFrom(await apiGet(e.acc, '', 15000));
+      storeInfo(e.acc, info);
+      if (info.max && info.active >= info.max) return { key: 'pm.limit', vars: { a: nf(info.active), m: nf(info.max) } };
+    } catch {}
+  }
+  dlNoCorsMark(e.url);
+  return { key: 'dl.blocked' };
+}
 async function startDownload(e){
   const name = safeFile(e.title, e.ext || extOf(e.url));
   // a page on https can't read an http file; the browser downloads it itself (and may ask to confirm)
   await ensureDirect(e.url);
   if (mixedBlocked(e.url)){ directDownload(e.url, name); toast(t('dl.mixed')); return; }
+  if (dlNoCors(e.url)){ directDownload(e.url, name); toast(t('dl.auto')); return; }
   if (typeof window.showSaveFilePicker !== 'function'){ directDownload(e.url, name); toast(t('dl.direct')); return; }
   let handle;
   try { handle = await window.showSaveFilePicker({ suggestedName: name }); }
@@ -3104,7 +3206,12 @@ async function startDownload(e){
     // remove the empty file the save dialog created — never a file that already had content
     try { if (fresh && handle.remove) await handle.remove(); } catch {}
     if (job.ctrl.signal.aborted) job.state = 'cancel';
-    else { job.state = 'fail'; if (!job.errKey) job.errKey = job.got ? 'dl.broken' : 'dl.blocked'; }   // kept as a key so it follows the language
+    else if (job.errKey || job.got){ job.state = 'fail'; if (!job.errKey) job.errKey = 'dl.broken'; }   // kept as a key so it follows the language
+    else {
+      job.state = 'check'; renderDownloads();
+      const why = await dlWhy(e);
+      if (job.state === 'check'){ job.state = 'fail'; job.errKey = why.key; job.errVars = why.vars || null; }
+    }
   }
   renderDownloads();
 }
@@ -3119,6 +3226,7 @@ function dlStatus(j){
   }
   if (j.state === 'done') return `${esc(t('dl.done'))} · <bdi dir="ltr">${esc(fmtBytes(j.got))}</bdi>`;
   if (j.state === 'cancel') return esc(t('dl.cancelled'));
+  if (j.state === 'check') return esc(t('dl.checking'));
   return esc(j.errKey ? t(j.errKey, j.errVars || undefined) : t('dl.failed'));
 }
 function dlRow(j){
@@ -3218,7 +3326,7 @@ function updatePlayerUi(){
   if (p.err) showPlayerError(p.err);
 }
 /* when a stream fails through the proxy: ask for its first bytes and report what the IPTV server answered */
-const isProxiedUrl = u => /\/api\/proxy\?u=/.test(String(u));
+const isProxiedUrl = u => /\/api\/proxy(?:\.php)?\?[ub]=/.test(String(u));
 async function proxyDiagnosis(src, depth = 0){
   try {
     const r = await fetch(src, { headers: { Range: 'bytes=0-4095' }, cache: 'no-store', signal: AbortSignal.timeout(20000) });
@@ -3270,7 +3378,8 @@ async function answers(url){
 }
 /* a short name for each attempt, shown when a stream finally fails ("TS → HLS → HLS via the site proxy") */
 function srcLabel(u){
-  const inner = isProxiedUrl(u) ? decodeURIComponent((u.match(/[?&]u=([^&#]+)/) || [])[1] || '') : u;
+  const pu = isProxiedUrl(u) && u.match(/[?&]([ub])=([^&#]+)/);
+  const inner = !isProxiedUrl(u) ? u : !pu ? '' : pu[1] === 'b' ? unb64url(pu[2]) : decodeURIComponent(pu[2]);
   const ext = ((inner.split(/[?#]/)[0].match(/\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();
   const f = ext === 'm3u8' ? 'HLS' : ext === 'ts' ? 'TS' : (ext.toUpperCase() || '—');
   return isProxiedUrl(u) ? t('p.viaProxy', { f }) : f;
@@ -4395,14 +4504,14 @@ $('#modal').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-dl]')){
-    if (solo){ const { src, it } = state.modal; if (canDownload(it)){ const url = streamUrl(src, it); startDownload({ title: it.name, url, ext: it.ext || extOf(url) }); } }
+    if (solo){ const { src, it } = state.modal; if (canDownload(it)){ const url = streamUrl(src, it); startDownload({ title: it.name, url, ext: it.ext || extOf(url), acc: src.acc }); } }
     else { const [si, ii] = state.modal.ref.split(':').map(Number); downloadFromGrid(si, ii); }
     return;
   }
   const de = e.target.closest('[data-dl-ep]');
   if (de){
     const ep = (state.modal.it.episodes || [])[Number(de.dataset.dlEp)];
-    if (ep) startDownload({ title: epName(state.modal.it, ep), url: episodeUrl(state.modal.src, ep), ext: ep.ext });
+    if (ep) startDownload({ title: epName(state.modal.it, ep), url: episodeUrl(state.modal.src, ep), ext: ep.ext, acc: state.modal.src.acc });
     return;
   }
   if (e.target.closest('[data-guide]')){
